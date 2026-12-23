@@ -16,41 +16,49 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      # 1. Download repository
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      # 2. Install Node.js
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 20
-          cache: npm
 
+      # 3. Install Java
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
+      # 4. Setup Android SDK
       - name: Setup Android SDK
         uses: android-actions/setup-android@v4
         with:
           packages: 'platform-tools platforms;android-34 build-tools;34.0.0'
 
+      # 5. Install project dependencies
       - name: Install dependencies
-        run: npm ci
+        run: npm install
 
+      # 6. Build web application
       - name: Build web application
         run: npm run build
 
-      - name: Add Android platform if missing
+      # 7. Add Android platform if missing
+      - name: Add Android platform
         run: |
           if [ ! -d android ]; then
             npx cap add android
           fi
 
+      # 8. Sync Capacitor
       - name: Sync Capacitor
         run: npx cap sync android
 
+      # 9. Enable local WebSocket connections
       - name: Enable local WebSocket connections
         run: |
           python3 - <<'PY'
@@ -70,13 +78,15 @@ jobs:
           print("Local WebSocket traffic enabled.")
           PY
 
+      # 10. Build Android APK
       - name: Build debug APK
         working-directory: android
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug
 
-      - name: Upload APK
+      # 11. Upload APK
+      - name: Upload Android APK
         uses: actions/upload-artifact@v4
         with:
           name: AERO-Drone-Controller-Android-APK
